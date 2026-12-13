@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>350-Day Date Checker</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      padding: 24px; background: #f3f5f8; color: #182230;
+      font-family: Arial, sans-serif;
+    }
+    .card {
+      width: min(100%, 440px); background: white; padding: 32px;
+      border-radius: 16px; box-shadow: 0 12px 36px rgba(20, 35, 55, .10);
+    }
+    h1 { margin: 0 0 8px; font-size: 25px; }
+    p { color: #667085; line-height: 1.5; }
+    label { display: block; margin: 24px 0 8px; font-weight: 600; }
+    input, button {
+      width: 100%; padding: 13px 14px; border-radius: 9px;
+      font-size: 16px;
+    }
+    input { border: 1px solid #cfd6df; }
+    button {
+      margin-top: 14px; border: 0; color: white; background: #2457d6;
+      font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: #1946b8; }
+    #result {
+      display: none; margin-top: 20px; padding: 16px;
+      border-radius: 10px; line-height: 1.5;
+    }
+    #result.pass { display: block; color: #17663a; background: #eaf7ef; }
+    #result.fail { display: block; color: #9a3412; background: #fff1e8; }
+    .small { font-size: 13px; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Legalisasi Checker</h1>
+    <p>Input tanggal untuk mengetahui apakah legalisasi masih berlaku atau tidak.</p>
+
+    <label for="dateInput">Input date</label>
+    <input type="date" id="dateInput" required>
+    <button id="checkButton" type="button">Cek Legalisasi</button>
+
+    <div id="result" role="status" aria-live="polite"></div>
+  </main>
+
+  <script>
+    const dateInput = document.getElementById('dateInput');
+    const result = document.getElementById('result');
+
+    function startOfLocalDay(date) {
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    }
+
+    document.getElementById('checkButton').addEventListener('click', () => {
+      if (!dateInput.value) {
+        result.className = 'fail';
+        result.textContent = 'Please select a date first.';
+        return;
+      }
+
+      // Parse the date as a local calendar date to avoid timezone shifts.
+      const [year, month, day] = dateInput.value.split('-').map(Number);
+      const selectedDate = new Date(year, month - 1, day);
+      const today = startOfLocalDay(new Date());
+      const days = Math.floor((today - selectedDate) / 86400000);
+
+      if (days < 0) {
+        result.className = 'fail';
+        result.textContent = `The selected date is ${Math.abs(days)} day(s) in the future. Please choose today or an earlier date.`;
+      } else if (days < 150) {
+        result.className = 'pass';
+        result.textContent = `Legalisasi masih berlaku - Klaim bisa dilakukan.`;
+      } else {
+        result.className = 'fail';
+        result.textContent = `Legalisasi sudah kadaluarsa - Klaim tidak bisa dilakukan.`;
+      }
+    });
+  </script>
+</body>
+</html>
